@@ -1,0 +1,271 @@
+{
+  "name": "Telegram IG Download",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -288,
+        16
+      ],
+      "id": "9ddcb2ae-8df8-45ad-be4c-ae94e982bdb4",
+      "name": "Telegram Trigger",
+      "webhookId": "56da835f-91a0-4b31-9223-c8e8350bb062",
+      "credentials": {
+        "telegramApi": {
+          "id": "iaegj5DrXkohiqcY",
+          "name": "Kala itu Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://api.pitucode.com/instagram-downloader?url={{ $json.message.text }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "7C0dE011533"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        64,
+        16
+      ],
+      "id": "d92100f1-b176-418c-bcdc-f6c8eb2a0557",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "operation": "sendVideo",
+        "chatId": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+        "file": "={{ $json.result.download }}",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        752,
+        80
+      ],
+      "id": "2191f2b9-f301-4717-8cba-3a52df7f0b23",
+      "name": "Send a video",
+      "webhookId": "e2c8ff0b-b616-417f-b917-cea8be392454",
+      "credentials": {
+        "telegramApi": {
+          "id": "iaegj5DrXkohiqcY",
+          "name": "Kala itu Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.result.download.includes('.mp4') ? 'video' : 'photo' }}",
+                    "rightValue": "photo",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "44e6c56b-ba86-44c1-acbc-6ce75bce6a41"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "bdf95f55-6066-4033-bab8-c68c075a924c",
+                    "leftValue": "={{ $json.result.download.includes('.mp4') ? 'video' : 'photo' }}",
+                    "rightValue": "video",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "e32811d6-1475-4db2-9f02-efd7e168398e",
+                    "leftValue": "={{ $json.success }}",
+                    "rightValue": "=false",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "false",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        432,
+        0
+      ],
+      "id": "56fb2914-8ed5-4cf6-870f-42d8e9c97ff4",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "operation": "sendPhoto",
+        "chatId": "={{ $('Telegram Trigger').item.json.message.from.id }}",
+        "file": "={{ $json.result.download }}",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        752,
+        -96
+      ],
+      "id": "6a5b3ca8-b0aa-4cbb-b7e6-9cb11ddf6b71",
+      "name": "Send a photo message1",
+      "webhookId": "e2c8ff0b-b616-417f-b917-cea8be392454",
+      "credentials": {
+        "telegramApi": {
+          "id": "iaegj5DrXkohiqcY",
+          "name": "Kala itu Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "=tidak dapat menemukan: {{ $('Telegram Trigger').item.json.message.text }}",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        752,
+        288
+      ],
+      "id": "0747f935-dcff-4210-9940-4776c0cb03f4",
+      "name": "Send a text message",
+      "webhookId": "440b1ce2-92fb-435e-8c62-a5cc19493cc9",
+      "credentials": {
+        "telegramApi": {
+          "id": "iaegj5DrXkohiqcY",
+          "name": "Kala itu Bot"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Send a photo message1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a video",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "30ffb634-a904-43da-84c0-cb39c2c88a7e",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "bd4651293f9e034826cb2c89ba1fcb9062af71532dc1b81a76332d511bd136bf"
+  },
+  "id": "af57u9xDzaNyoarT",
+  "tags": []
+}

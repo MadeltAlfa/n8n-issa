@@ -1,0 +1,215 @@
+{
+  "name": "Telegram cek email",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "633b373a-3c21-4a09-b8c2-0163c2ebf647",
+      "name": "Telegram Trigger",
+      "webhookId": "ec8c9985-40f3-4930-b9e8-d5ce1a980f60",
+      "credentials": {
+        "telegramApi": {
+          "id": "iaegj5DrXkohiqcY",
+          "name": "Kala itu Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://api.pitucode.com/cek-kebocoran-data-by-email?email={{ $json.message.text }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "nandaapikey"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        528,
+        -96
+      ],
+      "id": "633fd4ac-b064-4bd2-b061-535e04f0dcf1",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message.text.includes('@').toString() }}",
+                    "rightValue": "=true",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "d643f4da-a18c-495c-b9bb-6db60e8abd3c"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "54e29993-b486-4d8b-a1b2-b38ca37b3499",
+                    "leftValue": "={{ $json.message.text.includes('@').toString() }}",
+                    "rightValue": "false",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "0f2a2d62-3ca2-4081-94d5-2a76e22ad008",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "=Yang kamu kirim bukan email.{{ '\\n' }}\n{{ $json.message.text }}",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        528,
+        80
+      ],
+      "id": "72655b31-3bf3-4acd-ab96-e854e279acd3",
+      "name": "Send a text message",
+      "webhookId": "ce7e85e1-2e84-4505-ab9e-26bd1d29bf74",
+      "credentials": {
+        "telegramApi": {
+          "id": "iaegj5DrXkohiqcY",
+          "name": "Kala itu Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{\n(() => {\n\n  const escape = s => String(s || '')\n    .replace(/&/g,'&amp;')\n    .replace(/</g,'&lt;')\n    .replace(/>/g,'&gt;');\n\n  let data = $json;\n\n  if (Array.isArray(data)) {\n    data = data[0];\n  }\n\n  if (!data) {\n    return \"⚠️ Data kosong / tidak dikenali.\";\n  }\n\n  const email = escape(data.email);\n  const msg   = escape(data.summary?.message || data.message || \"\");\n  const total = escape(data.summary?.totalBreaches ?? 0);\n\n  const breaches = data.breaches || [];\n\n  if (breaches.length === 0) {\n    return (\n      '📧 Email: <b>' + email + '</b>\\n' +\n      '🔐 ' + (msg || '🎉 Data aman.\\n') + '\\n' +\n      '📊 Total Breach: <b>0</b>'\n    );\n  }\n\n  const list = breaches.map((b, i) => {\n    return (\n      (i+1) + '. <b>' + escape(b.name) + '</b>\\n' +\n      'Logo: <a href=\"' + escape(b.logoUrl) + '\">link</a>\\n' +\n      'Tanggal: <i>' + escape(b.date) + '</i>\\n' +\n      'Data bocor: ' + escape(b.leakedData) + '\\n' +\n      'Record: <code>' + escape(b.totalLeakedRecords) + '</code>'\n    );\n  }).join('\\n\\n');\n\n  return (\n    '📧 Email: <b>' + email + '</b>\\n' +\n    '🔐 ' + msg + '\\n' +\n    '📊 Total Breach: <b>' + total + '</b>\\n\\n' +\n    list\n  );\n\n})()\n}}\n",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        736,
+        -96
+      ],
+      "id": "9d8dd626-d06b-44fe-807e-9d3360361497",
+      "name": "Send a text message1",
+      "webhookId": "fc1a6857-95dc-466a-8c3b-f2b8b63cdcb6",
+      "credentials": {
+        "telegramApi": {
+          "id": "iaegj5DrXkohiqcY",
+          "name": "Kala itu Bot"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Send a text message1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "3253cd9d-3c0b-42df-aa7b-f99474e56080",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "bd4651293f9e034826cb2c89ba1fcb9062af71532dc1b81a76332d511bd136bf"
+  },
+  "id": "bsSkjyPX96vhpfef",
+  "tags": []
+}

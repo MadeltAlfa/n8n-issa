@@ -1,0 +1,218 @@
+{
+  "name": "Telegram Spotify",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "e420c726-b3ce-455c-bf7e-94b47101e265",
+      "name": "Telegram Trigger",
+      "webhookId": "557619b3-9e86-4a1c-bd4e-3a46dfe4b5d8",
+      "credentials": {
+        "telegramApi": {
+          "id": "iaegj5DrXkohiqcY",
+          "name": "Kala itu Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=https://api.pitucode.com/spotify-downloaders?url={{ $json.message.text }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "nandaapikey"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "df9bf05b-01c8-4c35-8d68-bdab56dac4dc",
+      "name": "HTTP Request",
+      "alwaysOutputData": false,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.download.includes('mp3') }}",
+                    "rightValue": "true",
+                    "operator": {
+                      "type": "boolean",
+                      "operation": "true",
+                      "singleValue": true
+                    },
+                    "id": "a6154506-b3ac-4fd7-b367-d072a4e7c715"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "cf6e441c-37ef-4232-8c27-36eaf5fd8da0",
+                    "leftValue": "={{ $json.error.status }}",
+                    "rightValue": 500,
+                    "operator": {
+                      "type": "number",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.3,
+      "position": [
+        416,
+        0
+      ],
+      "id": "64063f6d-4da1-4663-8de1-d9b59aa96b99",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "operation": "sendDocument",
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "file": "={{ $('HTTP Request').item.json.download }}",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        624,
+        -96
+      ],
+      "id": "d286019c-5e40-41dc-83f2-d0c2249514f8",
+      "name": "Send a document",
+      "webhookId": "cf4b8f38-f43a-4cb7-9b10-3dfc44207e41",
+      "credentials": {
+        "telegramApi": {
+          "id": "iaegj5DrXkohiqcY",
+          "name": "Kala itu Bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "=Status: {{ JSON.parse(JSON.parse($json.error.message.replace('500 - ', ''))).error }} {{ '\\n' }}\nLink lagu tidak dapat ditemukan.\n",
+        "additionalFields": {
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        624,
+        96
+      ],
+      "id": "543fcd15-0028-41fa-b0f0-c0f2799e79f4",
+      "name": "Send a text message",
+      "webhookId": "bc30d005-7f17-41ad-9e60-f06bc639f11c",
+      "credentials": {
+        "telegramApi": {
+          "id": "iaegj5DrXkohiqcY",
+          "name": "Kala itu Bot"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Send a document",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "c0eda4d3-1451-4068-b9aa-eb4603766d32",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "bd4651293f9e034826cb2c89ba1fcb9062af71532dc1b81a76332d511bd136bf"
+  },
+  "id": "rpGqg2BrjEkCVgkN",
+  "tags": []
+}
